@@ -5,10 +5,9 @@ on:
   push:
     branches: [main]
 
+# Par défaut, rien d'autre que la lecture : une demande de fusion ne peut ni publier ni écrire.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
   build:
@@ -40,10 +39,15 @@ jobs:
         with:
           path: public
 
+  # Seul ce job, et seulement après une fusion sur main, peut publier la page.
   publish:
     if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

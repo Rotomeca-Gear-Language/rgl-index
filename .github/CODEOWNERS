@@ -1,0 +1,3 @@
+# Le CI et ses réglages ne changent que par la relecture d'un propriétaire :
+# une demande de fusion qui ajoute un paquet ne doit pas pouvoir modifier ce qui la vérifie.
+/.github/ @Rotomeca
