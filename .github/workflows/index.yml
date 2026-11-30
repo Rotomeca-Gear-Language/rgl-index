@@ -1,0 +1,48 @@
+name: index
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Le compilateur est construit depuis ses sources : il n'est pas encore distribué autrement.
+      - uses: actions/checkout@v4
+        with:
+          repository: Rotomeca-Gear-Language/rgl
+          path: rgl-src
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Construire rgl
+        run: dotnet publish rgl-src/rgl.csproj -c Release -o "$RUNNER_TEMP/rgl"
+
+      - name: Vérifier les entrées et construire l'index
+        run: dotnet "$RUNNER_TEMP/rgl/rgl.dll" index build . -o public/index.json
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  publish:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
